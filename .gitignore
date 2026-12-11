@@ -1,0 +1,2 @@
+# secretos (client_secret de Kick, credenciales de la base de datos)
+.env
