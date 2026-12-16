@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Calculadora Liga 1</title>
+  <style>
+    body { font-family: system-ui, sans-serif; margin: 1rem; }
+    .match { display: flex; gap: .5rem; align-items: center; margin: .25rem 0; }
+    .match .team { flex: 1; }
+    .match .team.home { text-align: right; }
+    .match input { width: 3rem; text-align: center; }
+    .match .score { width: 3rem; text-align: center; font-weight: bold; }
+  </style>
+</head>
+<body>
+  <h1>Calculadora Liga 1</h1>
+  <label>Torneo <select id="torneo"><option value="apertura">Apertura</option><option value="clausura">Clausura</option></select></label>
+  <label>Fecha <select id="fecha"></select></label>
+  <div id="fixture"></div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>
