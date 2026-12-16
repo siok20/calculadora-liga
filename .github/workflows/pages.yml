@@ -17,13 +17,12 @@ concurrency:
   cancel-in-progress: true
 
 jobs:
-  deploy:
+  # Subir y publicar van en jobs separados: en el mismo job, deploy-pages a veces no encuentra
+  # el artefacto recién subido.
+  build:
     # Solo pushes: un PR desde la rama `main` de un fork también dispara el CI y no debe publicarse.
     if: github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push'
     runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deploy.outputs.page_url }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -31,5 +30,13 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: web
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
       - id: deploy
         uses: actions/deploy-pages@v4
