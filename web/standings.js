@@ -59,3 +59,9 @@ export function buildTables({ matches, adjustments = [] }) {
     Object.entries(sets).map(([torneo, ms]) => [torneo, rankTable(applyAdjustments(computeStats(ms), adjustments, torneo))]),
   );
 }
+
+// Marca cada fila con su zona según la posición. zones = [{zone, from, to}], configurable por temporada.
+// ponytail: solo rangos de posición; los cupos por ganar Apertura/Clausura no están modelados.
+export function withZones(rows, zones) {
+  return rows.map((r) => ({ ...r, zone: zones.find((z) => r.pos >= z.from && r.pos <= z.to)?.zone ?? null }));
+}

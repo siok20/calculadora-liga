@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { applyAdjustments, buildTables, computeStats, rankTable } from '../../web/standings.js';
+import { applyAdjustments, buildTables, computeStats, rankTable, withZones } from '../../web/standings.js';
 
 test('victoria = 3, empate = 1, derrota = 0', () => {
   const s = computeStats([
@@ -86,4 +86,14 @@ test('referencia: los resultados 2026 reproducen las tablas finales oficiales', 
     const got = tables[torneo].map(({ dg, ...r }) => r);
     assert.deepEqual(got, expected[torneo], torneo);
   }
+});
+
+test('zonas por rango de posición', () => {
+  const rows = [1, 2, 3, 4, 5].map((pos) => ({ pos, team: `T${pos}` }));
+  const zones = [
+    { zone: 'libertadores', from: 1, to: 1 },
+    { zone: 'sudamericana', from: 2, to: 3 },
+    { zone: 'descenso', from: 5, to: 5 },
+  ];
+  assert.deepEqual(withZones(rows, zones).map((r) => r.zone), ['libertadores', 'sudamericana', 'sudamericana', null, 'descenso']);
 });
