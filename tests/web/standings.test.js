@@ -1,6 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { applyAdjustments, computeStats, rankTable } from '../../web/standings.js';
+import { readFileSync } from 'node:fs';
+import { applyAdjustments, buildTables, computeStats, rankTable } from '../../web/standings.js';
 
 test('victoria = 3, empate = 1, derrota = 0', () => {
   const s = computeStats([
@@ -52,4 +53,37 @@ test('una sanción de otro torneo no se aplica', () => {
 test('una sanción para un equipo inexistente da error', () => {
   const adj = [{ team: 'X', torneo: 'acumulado', puntos: -1 }];
   assert.throws(() => applyAdjustments({ A: row(10, 5, 2) }, adj, 'acumulado'), /X/);
+});
+
+test('un equipo sin partidos jugados aparece con 0', () => {
+  const s = computeStats([{ home: 'A', away: 'B', hg: null, ag: null }]);
+  assert.deepEqual(s.B, { pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0, dg: 0, pts: 0 });
+});
+
+test('acumulado = Apertura + Clausura, equipo por equipo', () => {
+  const t = buildTables({
+    matches: [
+      { torneo: 'apertura', home: 'A', away: 'B', hg: 2, ag: 1 },
+      { torneo: 'clausura', home: 'B', away: 'A', hg: 0, ag: 0 },
+      { torneo: 'clausura', home: 'A', away: 'B', hg: 0, ag: 3 },
+    ],
+  });
+  const by = (rows) => Object.fromEntries(rows.map((r) => [r.team, r]));
+  const [ap, cl, ac] = [by(t.apertura), by(t.clausura), by(t.acumulado)];
+  for (const team of ['A', 'B']) {
+    for (const k of ['pj', 'g', 'e', 'p', 'gf', 'gc', 'dg', 'pts']) {
+      assert.equal(ac[team][k], ap[team][k] + cl[team][k], `${team}.${k}`);
+    }
+  }
+});
+
+const readJson = (path) => JSON.parse(readFileSync(new URL(path, import.meta.url), 'utf8'));
+
+test('referencia: los resultados 2026 reproducen las tablas finales oficiales', () => {
+  const tables = buildTables(readJson('../../web/data/matches-2026.json'));
+  const expected = readJson('./expected-2026.json');
+  for (const torneo of ['apertura', 'clausura', 'acumulado']) {
+    const got = tables[torneo].map(({ dg, ...r }) => r);
+    assert.deepEqual(got, expected[torneo], torneo);
+  }
 });

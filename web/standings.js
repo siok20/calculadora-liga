@@ -3,11 +3,13 @@
 const played = (m) => Number.isInteger(m.hg) && Number.isInteger(m.ag);
 
 // matches: [{home, away, hg, ag}] → {equipo: {pj, g, e, p, gf, gc, dg, pts}}
-// Los partidos sin marcador (hg/ag no enteros) no cuentan.
+// Los partidos sin marcador (hg/ag no enteros) no suman, pero sus equipos aparecen con 0.
 export function computeStats(matches) {
   const stats = {};
   const row = (team) => (stats[team] ??= { pj: 0, g: 0, e: 0, p: 0, gf: 0, gc: 0, dg: 0, pts: 0 });
   for (const m of matches) {
+    row(m.home);
+    row(m.away);
     if (!played(m)) continue;
     for (const [team, gf, gc] of [[m.home, m.hg, m.ag], [m.away, m.ag, m.hg]]) {
       const r = row(team);
@@ -43,4 +45,17 @@ export function applyAdjustments(stats, adjustments, torneo) {
     out[a.team].pts += a.puntos;
   }
   return out;
+}
+
+// fixture = {matches: [{torneo, ...}], adjustments} → {apertura, clausura, acumulado}, ya ordenadas.
+// El acumulado son todos los partidos, o sea Apertura + Clausura.
+export function buildTables({ matches, adjustments = [] }) {
+  const sets = {
+    apertura: matches.filter((m) => m.torneo === 'apertura'),
+    clausura: matches.filter((m) => m.torneo === 'clausura'),
+    acumulado: matches,
+  };
+  return Object.fromEntries(
+    Object.entries(sets).map(([torneo, ms]) => [torneo, rankTable(applyAdjustments(computeStats(ms), adjustments, torneo))]),
+  );
 }
