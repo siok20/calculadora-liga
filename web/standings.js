@@ -22,3 +22,13 @@ export function computeStats(matches) {
   }
   return stats;
 }
+
+// stats de computeStats → [{pos, team, ...stats}] ordenado por Pts → DG → GF.
+// ponytail: criterios provisionales; ajustar cuando salgan las bases 2027.
+// Si empatan en todo, desempata el nombre para que el orden sea estable.
+export function rankTable(stats) {
+  return Object.entries(stats)
+    .map(([team, r]) => ({ team, ...r }))
+    .sort((a, b) => b.pts - a.pts || b.dg - a.dg || b.gf - a.gf || a.team.localeCompare(b.team))
+    .map((r, i) => ({ pos: i + 1, ...r }));
+}

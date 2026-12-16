@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeStats } from '../../web/standings.js';
+import { computeStats, rankTable } from '../../web/standings.js';
 
 test('victoria = 3, empate = 1, derrota = 0', () => {
   const s = computeStats([
@@ -20,4 +20,19 @@ test('los partidos sin marcador no cuentan', () => {
   ]);
   assert.equal(s.A.pj, 1);
   assert.equal(s.A.pts, 3);
+});
+
+const row = (pts, gf, gc) => ({ pj: 0, g: 0, e: 0, p: 0, gf, gc, dg: gf - gc, pts });
+const order = (stats) => rankTable(stats).map((r) => r.team);
+
+test('empate en puntos se resuelve por DG', () => {
+  assert.deepEqual(order({ A: row(10, 5, 5), B: row(10, 6, 2), C: row(12, 1, 9) }), ['C', 'B', 'A']);
+});
+
+test('empate en puntos y DG se resuelve por GF', () => {
+  assert.deepEqual(order({ A: row(10, 3, 1), B: row(10, 5, 3) }), ['B', 'A']);
+});
+
+test('rankTable numera las posiciones desde 1', () => {
+  assert.deepEqual(rankTable({ A: row(3, 1, 0), B: row(0, 0, 1) }).map((r) => r.pos), [1, 2]);
 });
