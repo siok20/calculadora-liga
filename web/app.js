@@ -1,12 +1,15 @@
 // UI: fixture por fecha y tablas. Los partidos jugados se muestran; los no jugados tienen inputs.
 import { buildTables, withPredictions } from './standings.js';
 import { loadPredictions, savePredictions } from './store.js';
+import { loadFixture } from './sheet.js';
 
 // ponytail: la temporada 2026 está completa; se borran los marcadores desde esta fecha del
 // Clausura para tener algo que pronosticar hasta que exista la Sheet de 2027.
 const DEMO_DESDE = { torneo: 'clausura', fecha: 15 };
 // La temporada va en la clave para que los pronósticos de un año no se mezclen con los del siguiente.
 const STORAGE_KEY = 'pronosticos-2026';
+// URL gviz de la Sheet (…/gviz/tq?tqx=out:json). Vacía: se usan los datos de data/matches-2026.json.
+const SHEET_URL = '';
 
 const $ = (id) => document.getElementById(id);
 const matchId = (m) => `${m.torneo}-${m.fecha}-${m.home}-${m.away}`;
@@ -65,7 +68,12 @@ function fillFechas(matches) {
   $('fecha').replaceChildren(...fechas.map((f) => el('option', { value: f, textContent: f })));
 }
 
-const fixture = await (await fetch('data/matches-2026.json')).json();
+const { fixture, error } = await loadFixture({ sheetUrl: SHEET_URL, localUrl: 'data/matches-2026.json' });
+if (error) {
+  console.error(error);
+  $('aviso').textContent = 'No se pudo leer la Sheet; se muestran los resultados guardados en la página.';
+  $('aviso').hidden = false;
+}
 const matches = fixture.matches.map((m) =>
   m.torneo === DEMO_DESDE.torneo && m.fecha >= DEMO_DESDE.fecha ? { ...m, hg: null, ag: null } : m);
 

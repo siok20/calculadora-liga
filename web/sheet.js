@@ -28,3 +28,18 @@ export function parseGviz(text) {
   }
   return matches;
 }
+
+// Carga el fixture. El archivo local siempre se lee (trae las sanciones y es el respaldo);
+// si hay sheetUrl, los partidos salen de la Sheet. Si la Sheet falla, quedan los locales.
+// → {fixture, source: 'sheet' | 'local', error}
+export async function loadFixture({ sheetUrl, localUrl, fetch = globalThis.fetch }) {
+  const fixture = await (await fetch(localUrl)).json();
+  if (!sheetUrl) return { fixture, source: 'local', error: null };
+  try {
+    const res = await fetch(sheetUrl);
+    if (!res.ok) throw new Error(`La Sheet respondió ${res.status}`);
+    return { fixture: { ...fixture, matches: parseGviz(await res.text()) }, source: 'sheet', error: null };
+  } catch (error) {
+    return { fixture, source: 'local', error };
+  }
+}
