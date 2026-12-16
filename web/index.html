@@ -17,7 +17,8 @@
     /* 16px o más en los controles: iOS no hace zoom al tocarlos. */
     select, input, button { font: inherit; font-size: 1rem; min-height: 2.5rem; }
     .filtros { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: .75rem; }
-    .match { display: flex; gap: .5rem; align-items: center; padding: .25rem 0; border-bottom: 1px solid #eee; }
+    .partido { border-bottom: 1px solid #eee; }
+    .match { display: flex; gap: .5rem; align-items: center; padding: .25rem 0; }
     .match .team { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .match .team.home { text-align: right; }
     .match input { width: 3rem; text-align: center; box-sizing: border-box; }
@@ -32,6 +33,14 @@
     @media (max-width: 30rem) {
       #tabla th:nth-child(n+4):nth-child(-n+8), #tabla td:nth-child(n+4):nth-child(-n+8) { display: none; }
     }
+    .consenso { font-size: .8rem; color: #666; text-align: center; padding-bottom: .25rem; }
+    #comparar { margin-top: 2rem; }
+    h2 { font-size: 1.2rem; }
+    .etiqueta { font-size: .75rem; font-weight: normal; background: #fff3cd; padding: .15rem .4rem; border-radius: .25rem; vertical-align: middle; }
+    .nota { font-size: .85rem; color: #666; }
+    #tabla-comparar { border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    #tabla-comparar th, #tabla-comparar td { padding: .3rem .5rem; text-align: right; border-bottom: 1px solid #eee; }
+    #tabla-comparar td:first-child, #tabla-comparar th:first-child { text-align: left; }
   </style>
 </head>
 <body>
@@ -54,6 +63,13 @@
       <table id="tabla"></table>
     </section>
   </main>
+  <section id="comparar" hidden>
+    <h2>Comparar <span class="etiqueta">Datos de ejemplo</span></h2>
+    <label>Con <select id="rival"></select></label>
+    <p id="coincidencia"></p>
+    <p class="nota">▲ = lo pone más arriba que tú · ▼ = más abajo. Usa la pestaña elegida arriba.</p>
+    <table id="tabla-comparar"></table>
+  </section>
   <script type="module" src="app.js"></script>
 </body>
 </html>
