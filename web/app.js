@@ -1,9 +1,12 @@
 // UI: fixture por fecha y tablas. Los partidos jugados se muestran; los no jugados tienen inputs.
 import { buildTables, withPredictions } from './standings.js';
+import { loadPredictions, savePredictions } from './store.js';
 
 // ponytail: la temporada 2026 está completa; se borran los marcadores desde esta fecha del
 // Clausura para tener algo que pronosticar hasta que exista la Sheet de 2027.
 const DEMO_DESDE = { torneo: 'clausura', fecha: 15 };
+// La temporada va en la clave para que los pronósticos de un año no se mezclen con los del siguiente.
+const STORAGE_KEY = 'pronosticos-2026';
 
 const $ = (id) => document.getElementById(id);
 const matchId = (m) => `${m.torneo}-${m.fecha}-${m.home}-${m.away}`;
@@ -66,7 +69,7 @@ const fixture = await (await fetch('data/matches-2026.json')).json();
 const matches = fixture.matches.map((m) =>
   m.torneo === DEMO_DESDE.torneo && m.fecha >= DEMO_DESDE.fecha ? { ...m, hg: null, ag: null } : m);
 
-const predictions = {};
+const predictions = loadPredictions(localStorage, STORAGE_KEY);
 let tab = 'acumulado';
 
 // Arranca en la primera fecha con partidos sin jugar.
@@ -80,6 +83,7 @@ renderTable();
 $('fixture').addEventListener('input', (e) => {
   const { id, side } = e.target.dataset;
   (predictions[id] ??= { hg: null, ag: null })[side] = goals(e.target.value);
+  savePredictions(localStorage, STORAGE_KEY, predictions);
   renderTable();
 });
 $('tabs').addEventListener('click', (e) => {
