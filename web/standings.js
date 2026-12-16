@@ -32,3 +32,15 @@ export function rankTable(stats) {
     .sort((a, b) => b.pts - a.pts || b.dg - a.dg || b.gf - a.gf || a.team.localeCompare(b.team))
     .map((r, i) => ({ pos: i + 1, ...r }));
 }
+
+// Suma o resta puntos: adjustments = [{team, torneo, puntos}]; solo aplica los de `torneo`.
+// Devuelve stats nuevos. Un equipo que no está en la tabla es un error en los datos.
+export function applyAdjustments(stats, adjustments, torneo) {
+  const out = structuredClone(stats);
+  for (const a of adjustments) {
+    if (a.torneo !== torneo) continue;
+    if (!out[a.team]) throw new Error(`Sanción para un equipo que no está en la tabla: ${a.team}`);
+    out[a.team].pts += a.puntos;
+  }
+  return out;
+}

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { computeStats, rankTable } from '../../web/standings.js';
+import { applyAdjustments, computeStats, rankTable } from '../../web/standings.js';
 
 test('victoria = 3, empate = 1, derrota = 0', () => {
   const s = computeStats([
@@ -35,4 +35,21 @@ test('empate en puntos y DG se resuelve por GF', () => {
 
 test('rankTable numera las posiciones desde 1', () => {
   assert.deepEqual(rankTable({ A: row(3, 1, 0), B: row(0, 0, 1) }).map((r) => r.pos), [1, 2]);
+});
+
+test('una sanción de -5 baja al equipo en la tabla', () => {
+  const stats = { A: row(10, 5, 2), B: row(8, 4, 4) };
+  const adj = [{ team: 'A', torneo: 'acumulado', puntos: -5 }];
+  assert.deepEqual(order(applyAdjustments(stats, adj, 'acumulado')), ['B', 'A']);
+  assert.equal(stats.A.pts, 10, 'no modifica los stats originales');
+});
+
+test('una sanción de otro torneo no se aplica', () => {
+  const adj = [{ team: 'A', torneo: 'acumulado', puntos: -5 }];
+  assert.equal(applyAdjustments({ A: row(10, 5, 2) }, adj, 'apertura').A.pts, 10);
+});
+
+test('una sanción para un equipo inexistente da error', () => {
+  const adj = [{ team: 'X', torneo: 'acumulado', puntos: -1 }];
+  assert.throws(() => applyAdjustments({ A: row(10, 5, 2) }, adj, 'acumulado'), /X/);
 });
