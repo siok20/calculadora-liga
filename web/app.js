@@ -1,4 +1,5 @@
-// UI: fixture por fecha. Los partidos jugados se muestran; los no jugados tienen inputs.
+// UI: fixture por fecha y tablas. Los partidos jugados se muestran; los no jugados tienen inputs.
+import { buildTables, withPredictions } from './standings.js';
 
 // ponytail: la temporada 2026 está completa; se borran los marcadores desde esta fecha del
 // Clausura para tener algo que pronosticar hasta que exista la Sheet de 2027.
@@ -20,6 +21,7 @@ function goalInput(m, side) {
     ariaLabel: `Goles de ${side === 'hg' ? m.home : m.away}`,
   });
   Object.assign(input.dataset, { id: matchId(m), side });
+  input.value = predictions[matchId(m)]?.[side] ?? '';
   return input;
 }
 
@@ -39,6 +41,21 @@ function renderFecha(matches) {
   );
 }
 
+// Solo enteros de 0 a 20; cualquier otra cosa cuenta como vacío.
+const goals = (value) => (/^\d+$/.test(value) && Number(value) <= 20 ? Number(value) : null);
+
+const COLUMNS = ['pos', 'team', 'pj', 'g', 'e', 'p', 'gf', 'gc', 'dg', 'pts'];
+const HEADERS = ['#', 'Equipo', 'PJ', 'G', 'E', 'P', 'GF', 'GC', 'DG', 'Pts'];
+
+function renderTable() {
+  const rows = buildTables({ ...fixture, matches: withPredictions(matches, predictions, matchId) })[tab];
+  $('tabla').replaceChildren(
+    el('thead', {}, [el('tr', {}, HEADERS.map((h) => el('th', { textContent: h })))]),
+    el('tbody', {}, rows.map((r) => el('tr', {}, COLUMNS.map((c) => el('td', { textContent: r[c] }))))),
+  );
+  for (const b of document.querySelectorAll('#tabs button')) b.ariaPressed = String(b.dataset.tab === tab);
+}
+
 function fillFechas(matches) {
   const torneo = $('torneo').value;
   const fechas = [...new Set(matches.filter((m) => m.torneo === torneo).map((m) => m.fecha))].sort((a, b) => a - b);
@@ -49,12 +66,26 @@ const fixture = await (await fetch('data/matches-2026.json')).json();
 const matches = fixture.matches.map((m) =>
   m.torneo === DEMO_DESDE.torneo && m.fecha >= DEMO_DESDE.fecha ? { ...m, hg: null, ag: null } : m);
 
+const predictions = {};
+let tab = 'acumulado';
+
 // Arranca en la primera fecha con partidos sin jugar.
 const next = matches.find((m) => !played(m)) ?? matches.at(-1);
 $('torneo').value = next.torneo;
 fillFechas(matches);
 $('fecha').value = next.fecha;
 renderFecha(matches);
+renderTable();
 
+$('fixture').addEventListener('input', (e) => {
+  const { id, side } = e.target.dataset;
+  (predictions[id] ??= { hg: null, ag: null })[side] = goals(e.target.value);
+  renderTable();
+});
+$('tabs').addEventListener('click', (e) => {
+  if (!e.target.dataset.tab) return;
+  tab = e.target.dataset.tab;
+  renderTable();
+});
 $('torneo').addEventListener('change', () => { fillFechas(matches); renderFecha(matches); });
 $('fecha').addEventListener('change', () => renderFecha(matches));

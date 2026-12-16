@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { applyAdjustments, buildTables, computeStats, rankTable, withZones } from '../../web/standings.js';
+import { applyAdjustments, buildTables, computeStats, rankTable, withPredictions, withZones } from '../../web/standings.js';
 
 test('victoria = 3, empate = 1, derrota = 0', () => {
   const s = computeStats([
@@ -96,4 +96,18 @@ test('zonas por rango de posición', () => {
     { zone: 'descenso', from: 5, to: 5 },
   ];
   assert.deepEqual(withZones(rows, zones).map((r) => r.zone), ['libertadores', 'sudamericana', 'sudamericana', null, 'descenso']);
+});
+
+test('los pronósticos solo se aplican a partidos sin jugar', () => {
+  const ms = [
+    { id: 'jugado', hg: 1, ag: 0 },
+    { id: 'pendiente', hg: null, ag: null },
+    { id: 'sin-pronostico', hg: null, ag: null },
+  ];
+  const preds = { jugado: { hg: 0, ag: 5 }, pendiente: { hg: 2, ag: 2 } };
+  assert.deepEqual(withPredictions(ms, preds, (m) => m.id), [
+    { id: 'jugado', hg: 1, ag: 0 },
+    { id: 'pendiente', hg: 2, ag: 2 },
+    { id: 'sin-pronostico', hg: null, ag: null },
+  ]);
 });

@@ -11,6 +11,11 @@
     .match .team.home { text-align: right; }
     .match input { width: 3rem; text-align: center; }
     .match .score { width: 3rem; text-align: center; font-weight: bold; }
+    #tabs { margin-top: 1rem; }
+    #tabs button[aria-pressed="true"] { font-weight: bold; }
+    #tabla { border-collapse: collapse; margin-top: .5rem; }
+    #tabla th, #tabla td { padding: .2rem .5rem; text-align: right; }
+    #tabla td:nth-child(2), #tabla th:nth-child(2) { text-align: left; }
   </style>
 </head>
 <body>
@@ -18,6 +23,12 @@
   <label>Torneo <select id="torneo"><option value="apertura">Apertura</option><option value="clausura">Clausura</option></select></label>
   <label>Fecha <select id="fecha"></select></label>
   <div id="fixture"></div>
+  <div id="tabs">
+    <button data-tab="apertura">Apertura</button>
+    <button data-tab="clausura">Clausura</button>
+    <button data-tab="acumulado">Acumulado</button>
+  </div>
+  <table id="tabla"></table>
   <script type="module" src="app.js"></script>
 </body>
 </html>

@@ -65,3 +65,8 @@ export function buildTables({ matches, adjustments = [] }) {
 export function withZones(rows, zones) {
   return rows.map((r) => ({ ...r, zone: zones.find((z) => r.pos >= z.from && r.pos <= z.to)?.zone ?? null }));
 }
+
+// Pone los pronósticos ({matchId: {hg, ag}}) en los partidos sin jugar. Los jugados no se tocan.
+export function withPredictions(matches, predictions, idOf) {
+  return matches.map((m) => (played(m) ? m : { ...m, ...predictions[idOf(m)] }));
+}
