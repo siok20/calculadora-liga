@@ -5,31 +5,55 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Calculadora Liga 1</title>
   <style>
-    body { font-family: system-ui, sans-serif; margin: 1rem; }
-    .match { display: flex; gap: .5rem; align-items: center; margin: .25rem 0; }
-    .match .team { flex: 1; }
+    body { font-family: system-ui, sans-serif; max-width: 40rem; margin: 0 auto; padding: 1rem; }
+    /* En pantallas anchas, fixture y tabla lado a lado: se ve el efecto de cada marcador sin hacer scroll. */
+    @media (min-width: 60rem) {
+      body { max-width: 66rem; }
+      main { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 2rem; align-items: start; }
+      #tabs { margin-top: 0; }
+    }
+    h1 { font-size: 1.5rem; margin: 0 0 .75rem; }
+    #aviso { background: #fff3cd; padding: .5rem .75rem; border-radius: .25rem; }
+    /* 16px o más en los controles: iOS no hace zoom al tocarlos. */
+    select, input, button { font: inherit; font-size: 1rem; min-height: 2.5rem; }
+    .filtros { display: flex; gap: 1rem; flex-wrap: wrap; margin-bottom: .75rem; }
+    .match { display: flex; gap: .5rem; align-items: center; padding: .25rem 0; border-bottom: 1px solid #eee; }
+    .match .team { flex: 1; min-width: 0; overflow-wrap: anywhere; }
     .match .team.home { text-align: right; }
-    .match input { width: 3rem; text-align: center; }
-    .match .score { width: 3rem; text-align: center; font-weight: bold; }
-    #tabs { margin-top: 1rem; }
+    .match input { width: 3rem; text-align: center; box-sizing: border-box; }
+    .match .score { width: 6.5rem; text-align: center; font-weight: bold; }
+    #tabs { display: flex; gap: .25rem; margin-top: 1.25rem; }
+    #tabs button { flex: 1; }
     #tabs button[aria-pressed="true"] { font-weight: bold; }
-    #tabla { border-collapse: collapse; margin-top: .5rem; }
-    #tabla th, #tabla td { padding: .2rem .5rem; text-align: right; }
+    #tabla { width: 100%; border-collapse: collapse; margin-top: .5rem; font-variant-numeric: tabular-nums; }
+    #tabla th, #tabla td { padding: .3rem .4rem; text-align: right; border-bottom: 1px solid #eee; }
     #tabla td:nth-child(2), #tabla th:nth-child(2) { text-align: left; }
+    /* En celular solo #, Equipo, PJ, DG y Pts: las 10 columnas no entran en 360px. */
+    @media (max-width: 30rem) {
+      #tabla th:nth-child(n+4):nth-child(-n+8), #tabla td:nth-child(n+4):nth-child(-n+8) { display: none; }
+    }
   </style>
 </head>
 <body>
   <h1>Calculadora Liga 1</h1>
   <p id="aviso" role="status" hidden></p>
-  <label>Torneo <select id="torneo"><option value="apertura">Apertura</option><option value="clausura">Clausura</option></select></label>
-  <label>Fecha <select id="fecha"></select></label>
-  <div id="fixture"></div>
-  <div id="tabs">
-    <button data-tab="apertura">Apertura</button>
-    <button data-tab="clausura">Clausura</button>
-    <button data-tab="acumulado">Acumulado</button>
-  </div>
-  <table id="tabla"></table>
+  <main>
+    <section>
+      <div class="filtros">
+        <label>Torneo <select id="torneo"><option value="apertura">Apertura</option><option value="clausura">Clausura</option></select></label>
+        <label>Fecha <select id="fecha"></select></label>
+      </div>
+      <div id="fixture"></div>
+    </section>
+    <section>
+      <div id="tabs">
+        <button data-tab="apertura">Apertura</button>
+        <button data-tab="clausura">Clausura</button>
+        <button data-tab="acumulado">Acumulado</button>
+      </div>
+      <table id="tabla"></table>
+    </section>
+  </main>
   <script type="module" src="app.js"></script>
 </body>
 </html>
